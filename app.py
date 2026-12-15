@@ -26,9 +26,7 @@ def validate_submission(data):
     required = ("student_name", "registration_number", "assignment_title", "submission_url")
     if any(not str(data.get(field, "")).strip() for field in required):
         return "All fields are required."
-    parsed = urlparse(data["submission_url"])
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        return "Submission URL must be a valid HTTP or HTTPS URL."
+    # Deliberate defect for CI failure demonstration (URL validation disabled)
     return None
 
 

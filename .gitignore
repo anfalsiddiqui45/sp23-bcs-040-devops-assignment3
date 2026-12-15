@@ -1,0 +1,8 @@
+.env
+.venv/
+.vscode/
+__pycache__/
+.pytest_cache/
+reports/
+received-reports/
+submissions.json

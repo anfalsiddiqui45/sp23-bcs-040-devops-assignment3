@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assignment Submission Portal</title>
+  <style>
+    body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; font: 16px Arial, sans-serif; }
+    label { display: block; margin: .8rem 0; }
+    input { display: block; box-sizing: border-box; width: 100%; max-width: 520px; padding: .5rem; }
+    button { padding: .55rem .9rem; }
+    .error { color: #a00; }
+  </style>
+</head>
+<body>
+  <h1>Assignment Submission Portal</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label>Student name <input name="student_name" required></label>
+    <label>Registration number <input name="registration_number" required></label>
+    <label>Assignment title <input name="assignment_title" required></label>
+    <label>Submission URL <input name="submission_url" type="url" placeholder="https://" required></label>
+    <button type="submit">Submit assignment</button>
+  </form>
+  <h2>Saved submissions</h2>
+  {% if submissions %}
+  <ul>{% for item in submissions %}<li>{{ item.student_name }} — {{ item.registration_number }} — {{ item.assignment_title }} — <a href="{{ item.submission_url }}">{{ item.submission_url }}</a></li>{% endfor %}</ul>
+  {% else %}<p>No submissions yet.</p>{% endif %}
+</body>
+</html>

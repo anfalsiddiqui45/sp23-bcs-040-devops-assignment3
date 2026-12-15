@@ -1,0 +1,42 @@
+services:
+  controller:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: ${REGISTRATION_NUMBER:?Set REGISTRATION_NUMBER in .env}-jenkins-controller
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=true
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./Jenkins.init.groovy:/usr/share/jenkins/ref/init.groovy.d/01-executors.groovy:ro
+    cpus: 2.0
+    mem_limit: 2g
+    networks: [jenkins]
+
+  agent:
+    build: { context: ., dockerfile: Dockerfile.agent }
+    container_name: ${REGISTRATION_NUMBER:?Set REGISTRATION_NUMBER in .env}-jenkins-agent
+    environment:
+      JENKINS_URL: http://controller:8080/
+      JENKINS_AGENT_NAME: ${REGISTRATION_NUMBER:?Set REGISTRATION_NUMBER in .env}-linux
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:?Create the inbound agent in Jenkins and set JENKINS_AGENT_SECRET in .env}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - agent_workspace:/home/jenkins/agent
+    depends_on: [controller]
+    cpus: 1.0
+    mem_limit: 1g
+    networks: [jenkins]
+
+volumes:
+  jenkins_home:
+    name: ${REGISTRATION_NUMBER:?Set REGISTRATION_NUMBER in .env}-jenkins-home
+  agent_workspace:
+    name: ${REGISTRATION_NUMBER:?Set REGISTRATION_NUMBER in .env}-agent-workspace
+
+networks:
+  jenkins:
+    name: ${REGISTRATION_NUMBER:?Set REGISTRATION_NUMBER in .env}-jenkins-network
